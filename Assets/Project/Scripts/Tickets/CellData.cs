@@ -4,5 +4,5 @@ using UnityEngine;
 public class CellData : ScriptableObject
 {
     public CellType Type;
-    public EffectData Effect;
+    //public EffectData Effect;
 }
