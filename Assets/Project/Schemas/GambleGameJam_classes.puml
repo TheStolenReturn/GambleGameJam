@@ -1,0 +1,292 @@
+@startuml GambleGameJam_Classes
+title GambleGameJam - Diagramme de classes (Unity C#)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+left to right direction
+
+package "Core" {
+  class GameManager <<MonoBehaviour, Singleton>> {
+    +State : GameState
+    +Lives : int
+    +MaxLives : int = 3
+    +StartGame()
+    +LoseLife(n : int)
+    +AddLife()
+    +EndGame(reason : EndReason)
+    +FinalScore() : int
+    +OnStateChanged : event
+    +OnLivesChanged : event
+    +OnGameEnded : event
+  }
+  enum GameState {
+    Menu
+    Playing
+    Paused
+    GameOver
+  }
+  enum EndReason {
+    NoLivesLeft
+    MidnightReached
+  }
+  class GameConfig <<ScriptableObject>> {
+    +RealDurationSeconds : float = 600
+    +SecondsPerHour : float = 37.5
+    +StartHour : int = 8
+    +EndHour : int = 24
+    +StartingLives : int = 3
+    +LoanAmount : int = 1000
+    +InterestRate : float = 0.02
+    +LifePrice : int = 2000
+  }
+  class GameContext {
+    +Game : GameManager
+    +Time : TimeManager
+    +Economy : EconomyManager
+    +Fx : EffectManager
+    +Spawner : TicketSpawner
+  }
+}
+
+package "Temps" {
+  class TimeManager <<MonoBehaviour>> {
+    -realElapsed : float
+    -frozenRemaining : float
+    +InGameHour : float
+    +IsFrozen : bool
+    +FreezeTime(realSeconds : float)
+    +SkipHours(hours : float)
+    +GetClockString() : string
+    +OnHourTick : event
+    +OnTimeChanged : event
+    +OnMidnight : event
+    +OnFreezeChanged : event
+  }
+}
+
+package "Economie" {
+  class EconomyManager <<MonoBehaviour>> {
+    +Money : int
+    +AddMoney(amount : int)
+    +TrySpend(amount : int) : bool
+    +NetScore() : int
+    +OnMoneyChanged : event
+  }
+  class BankSystem <<MonoBehaviour>> {
+    -loans : List<Loan>
+    +TotalDebt : float
+    +TakeLoan()
+    +ApplyHourlyInterest()
+    +OnDebtChanged : event
+  }
+  class Loan {
+    +Principal : float
+    +Interest : float
+    +Total() : float
+  }
+  class ShopSystem <<MonoBehaviour>> {
+    +BuyLife() : bool
+    +BuyTicket(data : TicketData) : bool
+  }
+}
+
+package "Tickets" {
+  class TicketData <<ScriptableObject>> {
+    +Name : string
+    +Risk : RiskLevel
+    +Price : int
+    +NormalCount : int
+    +Specials : List<SpecialCellEntry>
+    +CurveA : float
+    +CurveR : float
+    +BreakEvenMultiplier : float
+    +IsGolden : bool
+  }
+  class SpecialCellEntry {
+    +Cell : CellData
+    +Count : int
+  }
+  enum RiskLevel {
+    Easy
+    Medium
+    Hard
+  }
+  enum CellType {
+    Normal
+    Malus
+    Bonus
+  }
+  class CellData <<ScriptableObject>> {
+    +Type : CellType
+    +Effect : EffectData
+  }
+  class TicketFactory {
+    +Create(data : TicketData) : TicketInstance
+  }
+  class TicketInstance {
+    +Data : TicketData
+    +Cells : TicketCell[25]
+    +NormalsRevealed : int
+    +IsDestroyed : bool
+    +CurrentGain() : int
+    +Reveal(index : int) : RevealResult
+    +Cashout() : int
+    -Shuffle()
+  }
+  class TicketCell {
+    +Type : CellType
+    +IsRevealed : bool
+    +Effect : ITicketEffect
+  }
+  class GainCalculator <<static>> {
+    +Multiplier(k : int, a : float, r : float) : float
+    +Gain(price : int, k : int) : int
+  }
+  class ScratchController <<MonoBehaviour>> {
+    -current : TicketInstance
+    +SetTicket(t : TicketInstance)
+    +OnCellScratched(index : int)
+    +Cashout()
+    +OnCellRevealed : event
+    +OnTicketDestroyed : event
+    +OnTicketCashedOut : event
+  }
+  class TicketSpawner <<MonoBehaviour>> {
+    +SpawnTicket(data : TicketData)
+    +ClearTicket()
+  }
+}
+
+package "Effets" {
+  interface ITicketEffect {
+    +Apply(ctx : GameContext)
+  }
+  class EffectData <<ScriptableObject>> {
+    +Name : string
+    +Sound : AudioClip
+    +VfxPrefab : GameObject
+    +Intensity : float
+  }
+  abstract class MalusEffect
+  abstract class BonusEffect
+  class BombEffect
+  class HourglassEffect
+  class SpiralEffect
+  class FlashEffect
+  class FrozenClockEffect
+  class GoldenTicketEffect
+  class EffectManager <<MonoBehaviour>> {
+    +Trigger(e : ITicketEffect)
+    +ShakeCamera(intensity : float, duration : float)
+    +SpawnExplosion(pos : Vector3)
+    +PlayBlur(duration : float)
+    +PlayFlash(duration : float)
+    +PlayClockAccelerate()
+  }
+  class CameraFx <<MonoBehaviour>> {
+    +Shake()
+    +Blur()
+    +Flash()
+  }
+  class AudioManager <<MonoBehaviour, Singleton>> {
+    +PlaySfx(c : AudioClip)
+    +PlayMusic(c : AudioClip)
+  }
+}
+
+package "UI" {
+  class UIManager <<MonoBehaviour>> {
+    +ShowScreen(s : GameState)
+    +ShowEndScreen(score : int)
+  }
+  class HudView {
+    +UpdateClock(s : string)
+    +UpdateLives(n : int)
+    +UpdateMoney(n : int)
+    +UpdateDebt(d : float)
+    +UpdateTicketGain(g : int)
+  }
+  class CashoutButton {
+    +OnClick()
+  }
+  class ShopBankPanel {
+    +OnBuyLife()
+    +OnTakeLoan()
+    +OnBuyTicket(d : TicketData)
+  }
+  class EndScreenView {
+    +Show(money : int, debt : float, score : int)
+  }
+}
+
+' ---------- Composition / agregation ----------
+GameManager *-- TimeManager
+GameManager *-- EconomyManager
+GameManager *-- BankSystem
+GameManager *-- ShopSystem
+GameManager *-- ScratchController
+GameManager *-- EffectManager
+GameManager *-- UIManager
+GameManager o-- GameConfig
+GameManager --> GameState
+GameManager --> EndReason
+
+BankSystem *-- Loan
+TicketData *-- SpecialCellEntry
+TicketInstance *-- "25" TicketCell
+UIManager *-- HudView
+UIManager *-- CashoutButton
+UIManager *-- ShopBankPanel
+UIManager *-- EndScreenView
+
+' ---------- Associations ----------
+SpecialCellEntry --> CellData
+CellData --> EffectData
+CellData --> CellType
+TicketCell --> CellType
+TicketData --> RiskLevel
+TicketFactory ..> TicketData
+TicketFactory --> TicketInstance
+TicketInstance ..> GainCalculator
+ScratchController --> TicketInstance
+TicketSpawner ..> TicketFactory
+ScratchController ..> TicketSpawner
+
+' ---------- Heritage / interfaces ----------
+ITicketEffect <|.. MalusEffect
+ITicketEffect <|.. BonusEffect
+MalusEffect <|-- BombEffect
+MalusEffect <|-- HourglassEffect
+MalusEffect <|-- SpiralEffect
+MalusEffect <|-- FlashEffect
+BonusEffect <|-- FrozenClockEffect
+BonusEffect <|-- GoldenTicketEffect
+TicketCell --> ITicketEffect
+
+' ---------- Dependances / evenements ----------
+TimeManager ..> BankSystem : OnHourTick
+TimeManager ..> GameManager : OnMidnight
+BankSystem ..> EconomyManager
+ShopSystem ..> EconomyManager
+ShopSystem ..> BankSystem
+ShopSystem ..> GameManager : BuyLife
+ShopSystem ..> TicketSpawner
+ScratchController ..> EconomyManager : Cashout
+ScratchController ..> EffectManager : Trigger
+ITicketEffect ..> GameContext
+EffectManager ..> GameContext
+EffectManager --> CameraFx
+EffectManager --> AudioManager
+BombEffect ..> GameManager : LoseLife
+HourglassEffect ..> TimeManager : SkipHours(1)
+FrozenClockEffect ..> TimeManager : FreezeTime(12.5)
+GoldenTicketEffect ..> TicketSpawner
+HudView ..> TimeManager : subscribe
+HudView ..> EconomyManager : subscribe
+HudView ..> BankSystem : subscribe
+HudView ..> GameManager : subscribe
+HudView ..> ScratchController : subscribe
+CashoutButton ..> ScratchController
+ShopBankPanel ..> ShopSystem
+
+@enduml
