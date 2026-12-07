@@ -1,9 +1,16 @@
-@startuml GambleGameJam_Classes
-title GambleGameJam - Diagramme de classes (Unity C#)
+@startuml GambleGameJam_Tickets_Highlight
+title GambleGameJam - Diagramme de classes complet (RevealResult intégré)
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam linetype ortho
 left to right direction
+
+' Style par défaut (systèmes secondaires en grisé)
+skinparam class {
+  BackgroundColor #F4F6F7
+  BorderColor #95A5A6
+  FontColor #566573
+}
 
 package "Core" {
   class GameManager <<MonoBehaviour, Singleton>> {
@@ -39,7 +46,7 @@ package "Core" {
     +InterestRate : float = 0.02
     +LifePrice : int = 2000
   }
-  class GameContext {
+  class GameContext #FFF3B0;line:E67E22;line.bold {
     +Game : GameManager
     +Time : TimeManager
     +Economy : EconomyManager
@@ -90,40 +97,48 @@ package "Economie" {
   }
 }
 
-package "Tickets" {
-  class TicketData <<ScriptableObject>> {
+package "Tickets (À CODER EN PRIORITÉ)" {
+  class TicketData <<ScriptableObject>> #FFF3B0;line:E67E22;line.bold {
     +Name : string
     +Risk : RiskLevel
     +Price : int
     +NormalCount : int
+    +NormalIcon : Sprite
     +Specials : List<SpecialCellEntry>
     +CurveA : float
     +CurveR : float
     +BreakEvenMultiplier : float
     +IsGolden : bool
   }
-  class SpecialCellEntry {
+  class SpecialCellEntry <<Serializable>> #FFF3B0;line:E67E22;line.bold {
     +Cell : CellData
     +Count : int
   }
-  enum RiskLevel {
+  enum RiskLevel #FFF3B0;line:E67E22;line.bold {
     Easy
     Medium
     Hard
   }
-  enum CellType {
+  enum CellType #FFF3B0;line:E67E22;line.bold {
     Normal
     Malus
     Bonus
   }
-  class CellData <<ScriptableObject>> {
+  enum RevealResult #FFF3B0;line:E67E22;line.bold {
+    Normal
+    Malus
+    Bonus
+    Ignored
+  }
+  class CellData <<ScriptableObject>> #FFF3B0;line:E67E22;line.bold {
     +Type : CellType
+    +Icon : Sprite
     +Effect : EffectData
   }
-  class TicketFactory {
+  class TicketFactory #FFF3B0;line:E67E22;line.bold {
     +Create(data : TicketData) : TicketInstance
   }
-  class TicketInstance {
+  class TicketInstance #FFF3B0;line:E67E22;line.bold {
     +Data : TicketData
     +Cells : TicketCell[25]
     +NormalsRevealed : int
@@ -133,35 +148,73 @@ package "Tickets" {
     +Cashout() : int
     -Shuffle()
   }
-  class TicketCell {
+  class TicketCell #FFF3B0;line:E67E22;line.bold {
     +Type : CellType
+    +Icon : Sprite
     +IsRevealed : bool
     +Effect : ITicketEffect
   }
-  class GainCalculator <<static>> {
+  class GainCalculator <<static>> #FFF3B0;line:E67E22;line.bold {
     +Multiplier(k : int, a : float, r : float) : float
-    +Gain(price : int, k : int) : int
+    +Gain(price : int, k : int, a : float, r : float) : int
   }
-  class ScratchController <<MonoBehaviour>> {
+  class ScratchController <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
     -current : TicketInstance
-    +SetTicket(t : TicketInstance)
+    -currentView : TicketView
+    +SetTicket(t : TicketInstance, view : TicketView)
     +OnCellScratched(index : int)
     +Cashout()
     +OnCellRevealed : event
     +OnTicketDestroyed : event
     +OnTicketCashedOut : event
   }
-  class TicketSpawner <<MonoBehaviour>> {
+  class TicketSpawner <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
+    -ticketPrefab : TicketView
+    -printerSpawnPoint : Transform
+    -currentView : TicketView
+    +CurrentTicketPosition : Vector3
     +SpawnTicket(data : TicketData)
     +ClearTicket()
   }
+  class TicketView <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
+    -cellsContainer : Transform
+    -cellViews : ScratchCellView[25]
+    +IsInspected : bool
+    +Bind(instance : TicketInstance, controller : ScratchController)
+    +MoveToCamera(holdPoint : Transform)
+    +PlayDestroyEffect()
+  }
+  class ScratchCellView <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
+    +cellIndex : int
+    -scratchLayerRenderer : SpriteRenderer
+    -iconRenderer : SpriteRenderer
+    -cellCollider : BoxCollider
+    -scratchSensitivity : float = 0.015
+    -revealThreshold : float = 0.15
+    -currentAlpha : float = 1.0
+    -isRevealed : bool = false
+    +Init(index : int, icon : Sprite, controller : ScratchController)
+    +Scratch(mouseDeltaMagnitude : float)
+    -Reveal()
+    -SetAlpha(a : float)
+  }
+  class TicketInputRaycaster <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
+    -mainCamera : Camera
+    -ticketHoldPoint : Transform
+    -ticketLayer : LayerMask
+    -cellLayer : LayerMask
+    -lastMousePos : Vector3
+    +Update()
+    -TrySelectTicket()
+    -TryScratchCell()
+  }
 }
 
-package "Effets" {
-  interface ITicketEffect {
+package "Effets (PONT NÉCESSAIRE)" {
+  interface ITicketEffect #FFF3B0;line:E67E22;line.bold {
     +Apply(ctx : GameContext)
   }
-  class EffectData <<ScriptableObject>> {
+  class EffectData <<ScriptableObject>> #FFF3B0;line:E67E22;line.bold {
     +Name : string
     +Sound : AudioClip
     +VfxPrefab : GameObject
@@ -175,18 +228,28 @@ package "Effets" {
   class FlashEffect
   class FrozenClockEffect
   class GoldenTicketEffect
-  class EffectManager <<MonoBehaviour>> {
+  class EffectManager <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
+    -cameraFx : CameraFx
+    -audioManager : AudioManager
+    -explosionPrefab : GameObject
+    -explosionClip : AudioClip
+    -blurClip : AudioClip
+    -flashClip : AudioClip
+    -clockAccelerateClip : AudioClip
+    -context : GameContext
+    +Init(ctx : GameContext)
     +Trigger(e : ITicketEffect)
     +ShakeCamera(intensity : float, duration : float)
     +SpawnExplosion(pos : Vector3)
     +PlayBlur(duration : float)
     +PlayFlash(duration : float)
     +PlayClockAccelerate()
+    -PlaySound(clip : AudioClip)
   }
   class CameraFx <<MonoBehaviour>> {
-    +Shake()
-    +Blur()
-    +Flash()
+    +Shake(intensity : float, duration : float)
+    +Blur(duration : float)
+    +Flash(duration : float)
   }
   class AudioManager <<MonoBehaviour, Singleton>> {
     +PlaySfx(c : AudioClip)
@@ -206,15 +269,15 @@ package "UI" {
     +UpdateDebt(d : float)
     +UpdateTicketGain(g : int)
   }
-  class CashoutButton {
+  class CashoutButton <<MonoBehaviour>> #FFF3B0;line:E67E22;line.bold {
     +OnClick()
   }
-  class ShopBankPanel {
+  class ShopBankPanel <<MonoBehaviour>> {
     +OnBuyLife()
     +OnTakeLoan()
     +OnBuyTicket(d : TicketData)
   }
-  class EndScreenView {
+  class EndScreenView <<MonoBehaviour>> {
     +Show(money : int, debt : float, score : int)
   }
 }
@@ -234,6 +297,7 @@ GameManager --> EndReason
 BankSystem *-- Loan
 TicketData *-- SpecialCellEntry
 TicketInstance *-- "25" TicketCell
+TicketView *-- "25" ScratchCellView
 UIManager *-- HudView
 UIManager *-- CashoutButton
 UIManager *-- ShopBankPanel
@@ -248,8 +312,15 @@ TicketData --> RiskLevel
 TicketFactory ..> TicketData
 TicketFactory --> TicketInstance
 TicketInstance ..> GainCalculator
+TicketInstance ..> RevealResult
 ScratchController --> TicketInstance
+ScratchController --> TicketView
 TicketSpawner ..> TicketFactory
+TicketSpawner --> TicketView
+TicketView ..> TicketInstance
+ScratchCellView --> ScratchController
+TicketInputRaycaster ..> TicketView : sélectionne
+TicketInputRaycaster ..> ScratchCellView : gratte (Raycast)
 ScratchController ..> TicketSpawner
 
 ' ---------- Heritage / interfaces ----------
@@ -278,6 +349,8 @@ EffectManager ..> GameContext
 EffectManager --> CameraFx
 EffectManager --> AudioManager
 BombEffect ..> GameManager : LoseLife
+BombEffect ..> TicketSpawner : CurrentTicketPosition
+BombEffect ..> EffectManager : SpawnExplosion / ShakeCamera
 HourglassEffect ..> TimeManager : SkipHours(1)
 FrozenClockEffect ..> TimeManager : FreezeTime(12.5)
 GoldenTicketEffect ..> TicketSpawner

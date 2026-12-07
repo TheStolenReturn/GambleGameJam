@@ -1,0 +1,6 @@
+Dans EffectManager, suppression du destroy du prefab de l'objet donc via éditeur : 
+prefabExplosionVfx -> particleSystem -> stopAction = destroy
+
+Dans l'objet Volume, le start, end max radius sont mis à des valeurs qui sont peut etre trop petites
+en fonction de l'état de la scène.
+
