@@ -1,0 +1,124 @@
+using System;
+using Project.Scripts.Effects;
+using UnityEngine;
+
+namespace Project.Scripts.Tickets
+{
+    /*
+     * Gère l'oganisation générale du ticket instancié,
+     * communication entre ticket view, scratchCellView, Ticket Instance,
+     * Effectmanager, Economymanager, TicketSpawner, HudView
+     */
+    public class ScratchController : MonoBehaviour
+    {
+        [Header("Dépendances")] 
+        [SerializeField] private EffectManager effectManager;
+        [SerializeField] private EconomyManager economyManager;
+        [SerializeField] private TicketSpawner ticketSpawner;
+        
+        private TicketInstance current;
+        private TicketView currentView;
+        
+        // Permet d'alerte l'IU donc icones / autres que il c'est passé qqch en rapport avec celle-ci
+        public event Action<int, int> OnCellRevealed;
+        public event Action OnTicketDestroyed;
+        public event Action<int> OnTicketCashedOut;
+
+        /*
+         * Enregistre un nouveau ticket
+         */
+        public void SetTicket(TicketInstance t, TicketView view)
+        {
+            current = t;
+            currentView = view;
+
+            if (currentView != null && current != null)
+            {
+                currentView.Bind(current, this);
+            }
+            
+            // Avec (indexCase (ici initialisation donc 0 à 24), gain)
+            OnCellRevealed?.Invoke(-1, 0);
+        }
+
+        /*
+         * Si la cellulle a fini d'être grattée alors on regarde
+         * quel est sa catégorie et on déclenche les effets ou pas
+         * en fonction.
+         */
+        public void OnCellScratched(int index)
+        {
+            if (current == null)
+            {
+                return;
+            }
+
+            RevealResult result = current.Reveal(index);
+            if (result == RevealResult.Ignored)
+            {
+                return;
+            }
+            
+            if (result == RevealResult.Normal)
+            {
+                OnCellRevealed?.Invoke(index, current.CurrentGain());
+                return;
+            }
+
+            ITicketEffect effect = current.Cells[index]?.Effect;
+            
+            CleanupCurrentTicket();
+            OnTicketDestroyed?.Invoke();
+            
+            if (effect != null && effectManager != null)
+            {
+                effectManager.Trigger(effect);
+            }
+        }
+
+        /*
+         * Encaisse gains du ticket actuel
+         */
+        public void Cashout()
+        {
+            if (current == null || current.IsDestroyed)
+            {
+                return;
+            }
+
+            int gain = current.Cashout();
+
+            if (gain > 0 && economyManager != null)
+            {
+                economyManager.AddMoney(gain);
+            }
+
+            CleanupCurrentTicket();
+            // Récupération du gain actuel de la case, peut etre
+            // récupéré pour être affiché sur UI
+            OnTicketCashedOut?.Invoke(gain);
+        }
+        
+        /*
+         * Nettoie le ticket avec effet de destruction 
+         */
+        private void CleanupCurrentTicket()
+        {
+            if (currentView != null)
+            {
+                currentView.PlayDestroyEffect();
+                currentView = null;
+            }
+
+            if (ticketSpawner != null)
+            {
+                ticketSpawner.ClearTicket();
+            }
+
+            current = null;
+        }
+        
+        
+
+    }
+}

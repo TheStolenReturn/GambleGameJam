@@ -1,0 +1,120 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace Project.Scripts.Tickets
+{
+    /*
+     * Fait le parallèle entre la partie création logique du ticket
+     * donc ticket instance et les 25 cases de ScratchCellView
+     */
+    public class TicketView : MonoBehaviour
+    {
+        [Header("Références des 25 cases")]
+        [SerializeField] private Transform cellsContainer;
+        [SerializeField] private ScratchCellView[] cellViews = new ScratchCellView[25];
+
+        [Header("Animation d'inspection")] 
+        [SerializeField] private float moveDuration = 0.25f;
+        
+        public bool IsInspected { get; private set; }
+
+        private Coroutine moveRoutine;
+
+        private void Awake()
+        {
+            // remplissage auto tableau si pas renseigné dans editeur
+            if ((cellViews == null || cellViews.Length == 0
+                                   || cellViews[0] == null) && cellsContainer != null)
+            {
+                cellViews = cellsContainer.GetComponentsInChildren<ScratchCellView>(true);
+            }
+        }
+
+
+        /*
+         * Associe données aléatoires de ticket instance aux 25 cases du ticket
+         */
+        public void Bind(TicketInstance instance, ScratchController controller)
+        {
+            if (instance == null || instance.Cells == null)
+            {
+                Debug.LogError("Pas d'instance de ticketInstance");
+                return;
+            }
+
+            // Si le ticket est initialisé, il ne doit pas être grattable
+            IsInspected = false;
+
+            // Initialisation des 25 cellulles 
+            int count = Mathf.Min(cellViews.Length, instance.Cells.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (cellViews[i] != null && instance.Cells[i] != null)
+                {
+                    cellViews[i].Init(i, instance.Cells[i].Icon, controller);
+                }
+            }
+
+        }
+        
+        /*
+         * Déplace le ticket devant la camera du joueur
+         */
+        public void MoveToCamera(Transform holdPoint)
+        {
+            if (holdPoint == null || IsInspected)
+            {
+                return;
+            }
+
+            IsInspected = true;
+
+            if (moveRoutine != null)
+            {
+                StopCoroutine(moveRoutine);
+            }
+
+            moveRoutine = StartCoroutine(MoveRoutine(holdPoint));
+        }
+
+        /*
+         * Bouge le ticket devant la caméra de façon fluide
+         */
+        private IEnumerator MoveRoutine(Transform holdPoint)
+        {
+            transform.SetParent(holdPoint, true);
+
+            Vector3 startPos = transform.localPosition;
+            Quaternion startRot = transform.localRotation;
+            float elapsed = 0f;
+
+            while (elapsed < moveDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / moveDuration);
+                // Création du movement fluide de la caméra
+                float smoothT = t * t * (3f - 2f * t);
+
+                transform.localPosition = Vector3.Lerp(startPos, Vector3.zero, smoothT);
+                transform.localRotation = Quaternion.Slerp(startRot, Quaternion.identity, smoothT);
+
+                yield return null;
+            }
+
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            moveRoutine = null;
+        }
+
+        /*
+         * Détruit ticket / retire du jeu
+         */
+        public void PlayDestroyEffect()
+        {
+            IsInspected = false;
+            Destroy(gameObject);
+        }
+
+    }
+}
