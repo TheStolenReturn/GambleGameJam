@@ -1,3 +1,4 @@
+using System.Collections;
 using Project.Scripts.Core;
 using Project.Scripts.Economie;
 using Project.Scripts.Temps;
@@ -25,6 +26,19 @@ namespace Project.Scripts.UI
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private TMP_Text debtText;
         [SerializeField] private TMP_Text ticketGainText;
+
+        private Coroutine clockPulseRoutine;
+        private Vector3 initialClockScale = Vector3.one;
+        private Color initialClockColor = Color.white;
+        
+        private void Awake()
+        {
+            if (clockText != null)
+            {
+                initialClockScale = clockText.transform.localScale;
+                initialClockColor = clockText.color;
+            }
+        }
 
         private void OnEnable()
         {
@@ -120,7 +134,7 @@ namespace Project.Scripts.UI
         {
             if (debtText != null)
             {
-                debtText.text = $"Dette : {Mathf.RoundToInt(d)} €";
+                debtText.text = $"Dette : {Mathf.RoundToInt(d)} $";
             }
         }
 
@@ -128,8 +142,50 @@ namespace Project.Scripts.UI
         {
             if (ticketGainText != null)
             {
-                ticketGainText.text = $"Gain ticket : +{g} €";
+                ticketGainText.text = $"Gain ticket : +{g} $";
             }
+        }
+        
+        /*
+         * Fait grossir et rougir brièvement l'horloge (Malus Sablier)
+         */
+        public void PulseClock()
+        {
+            if (clockText == null)
+            {
+                return;
+            }
+
+            if (clockPulseRoutine != null)
+            {
+                StopCoroutine(clockPulseRoutine);
+            }
+
+            clockPulseRoutine = StartCoroutine(PulseClockCoroutine());
+        }
+
+        private IEnumerator PulseClockCoroutine()
+        {
+            float duration = 0.6f;
+            float elapsed = 0f;
+            Vector3 targetScale = initialClockScale * 1.35f;
+
+            clockText.transform.localScale = targetScale;
+            clockText.color = Color.red;
+
+            while (elapsed < duration)
+            {
+                float t = elapsed / duration;
+                clockText.transform.localScale = Vector3.Lerp(targetScale, initialClockScale, t);
+                clockText.color = Color.Lerp(Color.red, initialClockColor, t);
+
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            clockText.transform.localScale = initialClockScale;
+            clockText.color = initialClockColor;
+            clockPulseRoutine = null;
         }
 
         private void HandleCellRevealed(int index, int currentGain)

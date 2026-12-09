@@ -13,8 +13,8 @@ namespace Project.Scripts.Effects
 
         [Header("Références Scène")] 
         [SerializeField] private CameraFx cameraFx;
-        //[SerializeField] private AudioManager audioManager;
-        //[SerializeField] private HudView hudView;
+        [SerializeField] private AudioManager audioManager;
+        [SerializeField] private HudView hudView;
         
         [Header("Prefab VFX")]
         [SerializeField] private GameObject explosionPrefab;
