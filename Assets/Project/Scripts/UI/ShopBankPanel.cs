@@ -1,5 +1,6 @@
 using System;
 using Project.Scripts.Economie;
+using Project.Scripts.Temps;
 using Project.Scripts.Tickets;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ namespace Project.Scripts.UI
         [Header("Dépendances")] 
         [SerializeField] private ShopSystem shopSystem;
         [SerializeField] private BankSystem bankSystem;
+        [SerializeField] private TimeManager timeManager;
         
         [Header("Boutons Banque et vie (Optionnel)")]
         [SerializeField] private Button takeLoanButton;
@@ -46,6 +48,12 @@ namespace Project.Scripts.UI
                     }
                 }
             }
+            
+            if (timeManager != null)
+            {
+                timeManager.OnHourTick += RefreshTicketButtons;
+            }
+            RefreshTicketButtons();
         }
 
         private void OnDisable()
@@ -68,6 +76,31 @@ namespace Project.Scripts.UI
                     {
                         ticketButtons[i].onClick.RemoveAllListeners();
                     }
+                }
+            }
+            
+            if (timeManager != null)
+            {
+                timeManager.OnHourTick -= RefreshTicketButtons;
+            }
+        }
+        
+        /*
+         * Grise ou débloque les boutons de tickets selon l'heure en jeu
+         */
+        public void RefreshTicketButtons()
+        {
+            if (availableTickets == null || ticketButtons == null || shopSystem == null)
+            {
+                return;
+            }
+
+            int count = Mathf.Min(availableTickets.Length, ticketButtons.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (ticketButtons[i] != null)
+                {
+                    ticketButtons[i].interactable = shopSystem.IsTicketUnlocked(availableTickets[i]);
                 }
             }
         }

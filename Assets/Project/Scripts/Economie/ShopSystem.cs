@@ -1,4 +1,5 @@
 using Project.Scripts.Core;
+using Project.Scripts.Temps;
 using Project.Scripts.Tickets;
 using UnityEngine;
 
@@ -13,11 +14,27 @@ namespace Project.Scripts.Economie
         [SerializeField] private EconomyManager economyManager;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private TicketSpawner ticketSpawner;
+        [SerializeField] private TimeManager timeManager;
 
-        [Header("Tarifs Boutique")] 
+        [Header("Paramètres Horaires & Tarifs")]
+        [SerializeField] private float dayStartHour = 8f;
         [SerializeField] private int lifePrice = 2000;
+        
+        public bool IsTicketUnlocked(TicketData data)
+        {
+            if (data == null)
+            {
+                return false;
+            }
 
+            if (data.UnlockAfterHours <= 0f || timeManager == null)
+            {
+                return true;
+            }
 
+            float elapsedHours = timeManager.InGameHour - dayStartHour;
+            return elapsedHours >= data.UnlockAfterHours;
+        }
         
         /*
          * Permet d'acheter une vie si le joueur n'est pas au max ( 3 )
@@ -50,6 +67,11 @@ namespace Project.Scripts.Economie
         public bool BuyTicket(TicketData data)
         {
             if (data == null || economyManager == null || ticketSpawner == null)
+            {
+                return false;
+            }
+            
+            if (!IsTicketUnlocked(data))
             {
                 return false;
             }

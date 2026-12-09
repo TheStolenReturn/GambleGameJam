@@ -14,6 +14,8 @@ namespace Project.Scripts.Tickets
         public RiskLevel Risk;
         public int Price;
         public bool IsGolden;
+        [Tooltip("Nombre d'heures en jeu après 08h00 avant que le ticket soit débloqué (0, 5 ou 10)")]
+        public float UnlockAfterHours = 0f;
 
         [Header("Composition des 25 cases")]
         public int NormalCount;
