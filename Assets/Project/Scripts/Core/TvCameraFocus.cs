@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace Project.Scripts.Core
+{
+    public class TvCameraFocus : MonoBehaviour
+    {
+        [Header("Positions Caméra (Locales dans CameraHolder)")]
+        [SerializeField] private Transform tableViewPoint;
+        [SerializeField] private Transform tvViewPoint;
+        [SerializeField] private float moveSpeed = 8f;
+
+        [Header("Détection TV")]
+        [SerializeField] private Camera mainCamera;
+        [SerializeField] private Collider tvCollider;
+
+        private bool isFocusedOnTv;
+
+        private void Awake()
+        {
+            if (mainCamera == null) mainCamera = GetComponent<Camera>();
+        }
+
+        private void Update()
+        {
+            if (Input.GetMouseButtonDown(0) && !isFocusedOnTv && tvCollider != null)
+            {
+                Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+                if (tvCollider.Raycast(ray, out _, 20f))
+                {
+                    FocusTv();
+                }
+            }
+
+            if (Input.GetMouseButtonDown(1) && isFocusedOnTv)
+            {
+                FocusTable();
+            }
+
+            Transform target = isFocusedOnTv ? tvViewPoint : tableViewPoint;
+            if (target != null)
+            {
+                transform.position = Vector3.Lerp(transform.position, target.position, Time.deltaTime * moveSpeed);
+                transform.rotation = Quaternion.Slerp(transform.rotation, target.rotation, Time.deltaTime * moveSpeed);
+            }
+        }
+
+        public void FocusTv() => isFocusedOnTv = true;
+        public void FocusTable() => isFocusedOnTv = false;
+    }
+}
