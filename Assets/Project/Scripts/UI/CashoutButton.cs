@@ -10,16 +10,28 @@ namespace Project.Scripts.UI
     {
         [Header("Références")]
         [SerializeField] private ScratchController scratchController;
-        
+
+        public void Init(ScratchController controller)
+        {
+            scratchController = controller;
+        }
+
+        private void Awake()
+        {
+            if (scratchController == null)
+            {
+                scratchController = FindFirstObjectByType<ScratchController>();
+            }
+        }
 
         public void OnClick()
         {
             if (scratchController == null)
             {
-                Debug.LogWarning("ScrashController non assigné dans le CashoutButton");
+                Debug.LogWarning("ScratchController non assigné dans le CashoutButton");
                 return;
             }
-            
+
             scratchController.Cashout();
         }
     }

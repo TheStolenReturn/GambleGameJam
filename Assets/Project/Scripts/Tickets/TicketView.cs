@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Project.Scripts.UI;
 using UnityEngine;
 
 namespace Project.Scripts.Tickets
@@ -14,6 +15,9 @@ namespace Project.Scripts.Tickets
         [SerializeField] private Transform cellsContainer;
         [SerializeField] private ScratchCellView[] cellViews = new ScratchCellView[25];
 
+        [Header("UI Cashout sur le ticket")]
+        [SerializeField] private GameObject cashoutCanvas;
+        
         [Header("Animation d'inspection")] 
         [SerializeField] private float moveDuration = 0.25f;
         
@@ -45,6 +49,17 @@ namespace Project.Scripts.Tickets
 
             // Si le ticket est initialisé, il ne doit pas être grattable
             IsInspected = false;
+            
+            if (cashoutCanvas != null)
+            { 
+                cashoutCanvas.SetActive(false); 
+               
+                CashoutButton cashoutBtn = cashoutCanvas.GetComponentInChildren<CashoutButton>(true);
+                if (cashoutBtn != null) 
+                { 
+                    cashoutBtn.Init(controller); 
+                } 
+            }
 
             // Initialisation des 25 cellulles 
             int count = Mathf.Min(cellViews.Length, instance.Cells.Length);
@@ -69,6 +84,11 @@ namespace Project.Scripts.Tickets
             }
 
             IsInspected = true;
+            
+            if (cashoutCanvas != null)
+            { 
+                cashoutCanvas.SetActive(true);
+            }
 
             if (moveRoutine != null)
             {
