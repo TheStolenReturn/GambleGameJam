@@ -118,7 +118,7 @@ namespace Project.Scripts.UI
         {
             if (livesText != null && gameManager != null)
             {
-                livesText.text = $"Vies : {n}/{gameManager.MaxLives}";
+                livesText.text = $"{n}/{gameManager.MaxLives}";
             }
         }
 
@@ -134,7 +134,7 @@ namespace Project.Scripts.UI
         {
             if (debtText != null)
             {
-                debtText.text = $"Dette : {Mathf.RoundToInt(d)} $";
+                debtText.text = $"{Mathf.RoundToInt(d)} $";
             }
         }
 

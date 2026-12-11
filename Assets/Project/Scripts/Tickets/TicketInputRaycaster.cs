@@ -27,6 +27,7 @@ namespace Project.Scripts.Tickets
 
         private Vector3 lastMousePos;
         private float lastScratchTime = -10f;
+        private float baseScratchVolume = 1f; 
 
         private void Awake()
         {
@@ -34,6 +35,11 @@ namespace Project.Scripts.Tickets
             {
                 mainCamera = Camera.main;
             }
+
+            if (scratchAudioSource != null) 
+            {
+                baseScratchVolume = scratchAudioSource.volume; 
+            } 
         }
 
         public void Update()
@@ -130,7 +136,7 @@ namespace Project.Scripts.Tickets
 
                 float speedT = Mathf.Clamp01(scratchSpeed / 25f);
                 scratchAudioSource.pitch = Mathf.Lerp(pitchRange.x, pitchRange.y, speedT);
-                scratchAudioSource.volume = Mathf.Lerp(0.55f, 1f, speedT);
+                scratchAudioSource.volume = baseScratchVolume * Mathf.Lerp(0.55f, 1f, speedT); 
             }
             else if (scratchAudioSource.isPlaying && Time.time - lastScratchTime > stopDelay)
             {

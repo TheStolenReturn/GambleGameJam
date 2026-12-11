@@ -16,6 +16,12 @@ namespace Project.Scripts.Tickets
         [SerializeField] private EffectManager effectManager;
         [SerializeField] private EconomyManager economyManager;
         [SerializeField] private TicketSpawner ticketSpawner;
+
+        [Header("Audio Révélation")]
+        [SerializeField] private AudioSource revealAudioSource;
+        [SerializeField] private AudioClip normalCellClip;
+        [SerializeField] private AudioClip cashoutClip;
+        [SerializeField] private Vector2 normalPitchRange = new Vector2(0.95f, 1.15f);
         
         private TicketInstance current;
         private TicketView currentView;
@@ -59,6 +65,7 @@ namespace Project.Scripts.Tickets
             
             if (result == RevealResult.Normal)
             {
+                PlayNormalCellSound();
                 OnCellRevealed?.Invoke(index, current.CurrentGain());
                 return;
             }
@@ -89,6 +96,7 @@ namespace Project.Scripts.Tickets
             if (gain > 0 && economyManager != null)
             {
                 economyManager.AddMoney(gain);
+                PlayCashoutSound();
             }
 
             CleanupCurrentTicket();
@@ -114,6 +122,22 @@ namespace Project.Scripts.Tickets
             {
                 viewToRemove.PlayDestroyEffect();
             }
+        }
+
+        private void PlayNormalCellSound()
+        {
+            if (revealAudioSource == null || normalCellClip == null) return;
+
+            revealAudioSource.pitch = UnityEngine.Random.Range(normalPitchRange.x, normalPitchRange.y);
+            revealAudioSource.PlayOneShot(normalCellClip);
+        }
+
+        private void PlayCashoutSound()
+        {
+            if (revealAudioSource == null || cashoutClip == null) return;
+
+            revealAudioSource.pitch = 1f;
+            revealAudioSource.PlayOneShot(cashoutClip);
         }
     }
 }

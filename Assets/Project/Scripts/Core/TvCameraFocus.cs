@@ -14,6 +14,7 @@ namespace Project.Scripts.Core
         [SerializeField] private Collider tvCollider;
 
         private bool isFocusedOnTv;
+        public bool IsFocusedOnTv => isFocusedOnTv;
 
         private void Awake()
         {
