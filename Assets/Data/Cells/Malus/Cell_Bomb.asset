@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
+  m_Name: Cell_Bomb
+  m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
+  Type: 1
+  Icon: {fileID: -3034012745093441073, guid: 5008929bc6bdf5cc3a0773c9db27687e, type: 3}
+  Effect: {fileID: 11400000, guid: acc46f6cb60ff61bbafec3a3e77059f1, type: 2}

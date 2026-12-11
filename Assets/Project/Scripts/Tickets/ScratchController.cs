@@ -19,6 +19,8 @@ namespace Project.Scripts.Tickets
         
         private TicketInstance current;
         private TicketView currentView;
+
+        public bool HasInspectedTicket => currentView != null && currentView.IsInspected;
         
         // Permet d'alerte l'IU donc icones / autres que il c'est passé qqch en rapport avec celle-ci
         public event Action<int, int> OnCellRevealed;
@@ -26,20 +28,15 @@ namespace Project.Scripts.Tickets
         public event Action<int> OnTicketCashedOut;
 
         /*
-         * Enregistre un nouveau ticket
+         * Enregistre le ticket actuellement inspecté par le joueur
          */
-        public void SetTicket(TicketInstance t, TicketView view)
+        public void SetActiveTicket(TicketInstance t, TicketView view)
         {
             current = t;
             currentView = view;
-
-            if (currentView != null && current != null)
-            {
-                currentView.Bind(current, this);
-            }
             
             // Avec (indexCase (ici initialisation donc 0 à 24), gain)
-            OnCellRevealed?.Invoke(-1, 0);
+            OnCellRevealed?.Invoke(-1, current != null ? current.CurrentGain() : 0);
         }
 
         /*
@@ -105,21 +102,18 @@ namespace Project.Scripts.Tickets
          */
         private void CleanupCurrentTicket()
         {
-            if (currentView != null)
-            {
-                currentView.PlayDestroyEffect();
-                currentView = null;
-            }
-
-            if (ticketSpawner != null)
-            {
-                ticketSpawner.ClearTicket();
-            }
-
+            TicketView viewToRemove = currentView;
+            currentView = null;
             current = null;
-        }
-        
-        
 
+            if (ticketSpawner != null && viewToRemove != null)
+            {
+                ticketSpawner.ClearTicket(viewToRemove);
+            }
+            else if (viewToRemove != null)
+            {
+                viewToRemove.PlayDestroyEffect();
+            }
+        }
     }
 }

@@ -22,11 +22,16 @@ namespace Project.Scripts.Tickets
         [SerializeField] private float moveDuration = 0.25f;
         
         public bool IsInspected { get; private set; }
+        public TicketInstance Instance { get; private set; }
 
+        private ScratchController controller;
+        private Rigidbody rb;
         private Coroutine moveRoutine;
 
         private void Awake()
         {
+            rb = GetComponent<Rigidbody>();
+
             // remplissage auto tableau si pas renseigné dans editeur
             if ((cellViews == null || cellViews.Length == 0
                                    || cellViews[0] == null) && cellsContainer != null)
@@ -35,17 +40,34 @@ namespace Project.Scripts.Tickets
             }
         }
 
+        /*
+         * Active la chute physique du ticket à sa sortie de l'imprimante
+         */
+        public void EnablePhysics(Vector3 initialImpulse)
+        {
+            if (rb == null) rb = GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.isKinematic = false;
+                rb.useGravity = true;
+                rb.AddForce(initialImpulse, ForceMode.Impulse);
+                rb.AddTorque(UnityEngine.Random.insideUnitSphere * 0.15f, ForceMode.Impulse);
+            }
+        }
 
         /*
          * Associe données aléatoires de ticket instance aux 25 cases du ticket
          */
-        public void Bind(TicketInstance instance, ScratchController controller)
+        public void Bind(TicketInstance instance, ScratchController scratchController)
         {
             if (instance == null || instance.Cells == null)
             {
                 Debug.LogError("Pas d'instance de ticketInstance");
                 return;
             }
+
+            Instance = instance;
+            controller = scratchController;
 
             // Si le ticket est initialisé, il ne doit pas être grattable
             IsInspected = false;
@@ -70,7 +92,6 @@ namespace Project.Scripts.Tickets
                     cellViews[i].Init(i, instance.Cells[i].Icon, controller);
                 }
             }
-
         }
         
         /*
@@ -83,7 +104,24 @@ namespace Project.Scripts.Tickets
                 return;
             }
 
+            if (controller != null && controller.HasInspectedTicket)
+            {
+                return;
+            }
+
             IsInspected = true;
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.isKinematic = true;
+            }
+
+            if (controller != null)
+            {
+                controller.SetActiveTicket(Instance, this);
+            }
             
             if (cashoutCanvas != null)
             { 
@@ -135,6 +173,5 @@ namespace Project.Scripts.Tickets
             IsInspected = false;
             Destroy(gameObject);
         }
-
     }
 }

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
+  m_Name: Cell_FrozenClock
+  m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
+  Type: 0
+  Icon: {fileID: -6933949487216364237, guid: 573e95f11805fbc61abc0630d5df57c1, type: 3}
+  Effect: {fileID: 11400000, guid: 7730e7f118b071b0a81d52f55b4ef901, type: 2}

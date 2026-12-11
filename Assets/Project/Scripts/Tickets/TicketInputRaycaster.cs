@@ -20,7 +20,13 @@ namespace Project.Scripts.Tickets
         [Header("Paramètres Raycast")] 
         [SerializeField] private float maxRayDistance = 20f;
 
+        [Header("Audio de grattage")]
+        [SerializeField] private AudioSource scratchAudioSource;
+        [SerializeField] private float stopDelay = 0.08f;
+        [SerializeField] private Vector2 pitchRange = new Vector2(0.9f, 1.15f);
+
         private Vector3 lastMousePos;
+        private float lastScratchTime = -10f;
 
         private void Awake()
         {
@@ -45,10 +51,13 @@ namespace Project.Scripts.Tickets
             }
             
             // Si on maintient le click gauche de la sourie, on scratch le marron
+            float scratchSpeed = 0f;
             if (Input.GetMouseButton(0))
             {
-                TryScratchCell();
+                scratchSpeed = TryScratchCell();
             }
+
+            UpdateScratchSound(scratchSpeed);
 
             lastMousePos = Input.mousePosition;
         }
@@ -72,14 +81,14 @@ namespace Project.Scripts.Tickets
         /*
          * Gratte la case derrière la sourie, si ticket bien devant l'écran
          */
-        private void TryScratchCell()
+        private float TryScratchCell()
         {
             // Détermine vitesse sourie
             float mouseDelta = (Input.mousePosition - lastMousePos).magnitude;
             // Evite les micro movement ( genre click ) de sourie
             if (mouseDelta <= 0.01f)
             {
-                return;
+                return 0f;
             }
 
             Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
@@ -91,10 +100,41 @@ namespace Project.Scripts.Tickets
                     TicketView parentTicket = cell.GetComponentInParent<TicketView>();
                     if (parentTicket != null && parentTicket.IsInspected)
                     {
-                        cell.Scratch(mouseDelta);
+                        cell.ScratchAtWorldPoint(hit.point);
+                        return mouseDelta;
                     }
                 }
-                
+            }
+
+            return 0f;
+        }
+
+        /*
+         * Garde le son fluide pendant les allers-retours et module le pitch selon la vitesse
+         */
+        private void UpdateScratchSound(float scratchSpeed)
+        {
+            if (scratchAudioSource == null)
+            {
+                return;
+            }
+
+            if (scratchSpeed > 0f)
+            {
+                lastScratchTime = Time.time;
+
+                if (!scratchAudioSource.isPlaying)
+                {
+                    scratchAudioSource.Play();
+                }
+
+                float speedT = Mathf.Clamp01(scratchSpeed / 25f);
+                scratchAudioSource.pitch = Mathf.Lerp(pitchRange.x, pitchRange.y, speedT);
+                scratchAudioSource.volume = Mathf.Lerp(0.55f, 1f, speedT);
+            }
+            else if (scratchAudioSource.isPlaying && Time.time - lastScratchTime > stopDelay)
+            {
+                scratchAudioSource.Stop();
             }
         }
     }

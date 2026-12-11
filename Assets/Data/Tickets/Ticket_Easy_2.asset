@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e40d5c10bbd14e35988e53717407f143, type: 3}
+  m_Name: Ticket_Easy_2
+  m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.TicketData
+  Name: TicketEasy
+  Risk: 0
+  Price: 250
+  IsGolden: 0
+  UnlockAfterHours: 0
+  NormalCount: 17
+  NormalIcon: {fileID: 4409206835520327302, guid: e7dfb602c30f0132caf203afa7b00b30, type: 3}
+  Specials:
+  - cell: {fileID: 11400000, guid: 9eb4f93007f9272ca8ffdb46431ecae8, type: 2}
+    count: 3
+  - cell: {fileID: 11400000, guid: 4729a36a9fa706cf8b5220e615ced41f, type: 2}
+    count: 2
+  - cell: {fileID: 11400000, guid: a7d2911a3051078ce9c44c1d7d91388e, type: 2}
+    count: 2
+  - cell: {fileID: 11400000, guid: 15be7c3237e39370db67443130d932ba, type: 2}
+    count: 1
+  CurveA: 0.42
+  CurveR: 1.42
+  BreakEvenMultiplier: 1.29

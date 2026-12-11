@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8715f6c30374bfda405c92b2caafe14, type: 3}
+  m_Name: MainGameConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Core.GameConfig
+  RealDurationSeconds: 600
+  SecondsPerHour: 37.5
+  StartHour: 8
+  EndHour: 24
+  StartingLives: 3
+  LoanAmount: 1000
+  InterestRate: 0.02
+  LifePrice: 2000

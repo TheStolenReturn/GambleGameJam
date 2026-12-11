@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Project.Scripts.Tickets
@@ -13,19 +14,24 @@ namespace Project.Scripts.Tickets
         [SerializeField] private ScratchController scratchController;
         [SerializeField] private Transform printerSpawnPoint;
 
-        private TicketView currentView;
+        [Header("Physique d'impression")]
+        [SerializeField] private float ejectForce = 1.2f;
+        [SerializeField] private float randomSpread = 0.03f;
+
+        private readonly List<TicketView> spawnedTickets = new List<TicketView>();
         private readonly TicketFactory factory = new TicketFactory();
 
         /*
-         * Récupère la position du ticket actuel 
+         * Récupère la position du dernier ticket apparu ou du point de spawn
          */
         public Vector3 CurrentTicketPosition
         {
             get
             {
-                if (currentView != null)
+                spawnedTickets.RemoveAll(t => t == null);
+                if (spawnedTickets.Count > 0)
                 {
-                    return currentView.transform.position;
+                    return spawnedTickets[spawnedTickets.Count - 1].transform.position;
                 }
 
                 return printerSpawnPoint != null ? printerSpawnPoint.position : transform.position;
@@ -34,7 +40,7 @@ namespace Project.Scripts.Tickets
         
         /*
          * génère les données du ticket aléatoirement,
-         * instancie le préfab et l'enregistre pour scratchController
+         * instancie le préfab avec physique et l'initialise
          */
         public void SpawnTicket(TicketData data)
         {
@@ -43,32 +49,46 @@ namespace Project.Scripts.Tickets
                 Debug.LogError("Il manque soit le TicketPrefab, soit TicketData ou soit SpawnPoint dans TicketSpawner");
                 return;
             }
-            ClearTicket();
 
             TicketInstance instance = factory.Create(data);
             if (instance == null)
             {
                 return;
             }
-            
-            currentView = Instantiate(ticketPrefab, printerSpawnPoint.position, printerSpawnPoint.rotation);
-            if (scratchController != null)
-            {
-                scratchController.SetTicket(instance, currentView);
-            }
+
+            Vector3 offset = new Vector3(
+                Random.Range(-randomSpread, randomSpread),
+                0f,
+                Random.Range(-randomSpread, randomSpread)
+            );
+
+            TicketView newView = Instantiate(ticketPrefab, printerSpawnPoint.position + offset, printerSpawnPoint.rotation);
+            spawnedTickets.Add(newView);
+
+            newView.Bind(instance, scratchController);
+            newView.EnablePhysics(printerSpawnPoint.forward * ejectForce);
         }
 
         /*
-         * Supprime le visuel du ticket s'il existe encore dans la scène
+         * Retire un ticket précis de la liste (ou tous s'il n'est pas précisé)
          */
-        public void ClearTicket()
+        public void ClearTicket(TicketView viewToRemove = null)
         {
-            if (currentView != null)
+            if (viewToRemove != null)
             {
-                Destroy(currentView.gameObject);
-                currentView = null;
+                spawnedTickets.Remove(viewToRemove);
+                Destroy(viewToRemove.gameObject);
+                return;
             }
-        }
 
+            for (int i = 0; i < spawnedTickets.Count; i++)
+            {
+                if (spawnedTickets[i] != null)
+                {
+                    Destroy(spawnedTickets[i].gameObject);
+                }
+            }
+            spawnedTickets.Clear();
+        }
     }
 }
