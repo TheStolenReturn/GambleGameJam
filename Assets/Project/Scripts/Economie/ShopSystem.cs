@@ -19,6 +19,11 @@ namespace Project.Scripts.Economie
         [Header("Paramètres Horaires & Tarifs")]
         [SerializeField] private float dayStartHour = 8f;
         [SerializeField] private int lifePrice = 2000;
+
+        [Header("Audio Boutique")]
+        [SerializeField] private AudioSource shopAudioSource;
+        [SerializeField] private AudioClip buyLifeClip;
+        [SerializeField] private AudioClip buyTicketClip;
         
         public bool IsTicketUnlocked(TicketData data)
         {
@@ -58,6 +63,7 @@ namespace Project.Scripts.Economie
             }
 
             gameManager.AddLife();
+            PlayShopSound(buyLifeClip);
             return true;
         }
 
@@ -82,7 +88,18 @@ namespace Project.Scripts.Economie
             }
             
             ticketSpawner.SpawnTicket(data);
+            PlayShopSound(buyTicketClip);
             return true;
+        }
+
+        private void PlayShopSound(AudioClip clip)
+        {
+            if (shopAudioSource == null || clip == null)
+            {
+                return;
+            }
+
+            shopAudioSource.PlayOneShot(clip);
         }
     }
 }
