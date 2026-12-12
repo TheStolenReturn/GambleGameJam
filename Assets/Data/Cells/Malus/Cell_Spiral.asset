@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
   m_Name: Cell_Spiral
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
-  Type: 0
+  Type: 1
   Icon: {fileID: -7419536741458049939, guid: aea7023affd3cfa40beca042e19e218c, type: 3}
   Effect: {fileID: 11400000, guid: 0cd8db73127faf8f189fdb0e965b2f44, type: 2}

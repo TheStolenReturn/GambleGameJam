@@ -13,6 +13,11 @@ namespace Project.Scripts.Tickets
         [SerializeField] private TicketView ticketPrefab;
         [SerializeField] private ScratchController scratchController;
         [SerializeField] private Transform printerSpawnPoint;
+        
+        [Header("Audio Imprimante")]
+        [SerializeField] private AudioSource printerAudioSource;
+        [SerializeField] private AudioClip printTicketClip;
+        [SerializeField] private Vector2 printPitchRange = new Vector2(0.95f, 1.05f);
 
         [Header("Physique d'impression")]
         [SerializeField] private float ejectForce = 1.2f;
@@ -67,6 +72,7 @@ namespace Project.Scripts.Tickets
 
             newView.Bind(instance, scratchController);
             newView.EnablePhysics(printerSpawnPoint.forward * ejectForce);
+            PlayPrintSound();
         }
 
         /*
@@ -89,6 +95,14 @@ namespace Project.Scripts.Tickets
                 }
             }
             spawnedTickets.Clear();
+        }
+        
+        private void PlayPrintSound()
+        {
+            if (printerAudioSource == null || printTicketClip == null) return;
+
+            printerAudioSource.pitch = Random.Range(printPitchRange.x, printPitchRange.y);
+            printerAudioSource.PlayOneShot(printTicketClip);
         }
     }
 }

@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
   m_Name: Cell_Flash
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
-  Type: 0
+  Type: 1
   Icon: {fileID: 1246179035822186997, guid: dad5229d61ff520ceb95dc8b5a357adf, type: 3}
   Effect: {fileID: 11400000, guid: 6d0152d4fb595f0c5b282516da4cd651, type: 2}

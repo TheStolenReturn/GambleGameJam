@@ -1445,7 +1445,7 @@ GameObject:
   - component: {fileID: 6056854386984570271}
   - component: {fileID: 9192308452914057044}
   m_Layer: 6
-  m_Name: TicketPrefab
+  m_Name: TicketEasy2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3621,7 +3621,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 191859565ca35c8cc97d8a245adcfdf7, type: 2}
+  - {fileID: 2100000, guid: 2bc3d869063bcf52d87f5df5c74403a7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

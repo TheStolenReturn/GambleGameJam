@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
   m_Name: Cell_Hourglass
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
-  Type: 0
+  Type: 1
   Icon: {fileID: 1788535101810595378, guid: 7a49177f0a9e1a05d94ab119e39db294, type: 3}
   Effect: {fileID: 11400000, guid: 3833105532ff9255a946b99527eb6c39, type: 2}

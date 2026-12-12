@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
   m_Name: Cell_FrozenClock
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
-  Type: 0
+  Type: 2
   Icon: {fileID: -6933949487216364237, guid: 573e95f11805fbc61abc0630d5df57c1, type: 3}
   Effect: {fileID: 11400000, guid: 7730e7f118b071b0a81d52f55b4ef901, type: 2}

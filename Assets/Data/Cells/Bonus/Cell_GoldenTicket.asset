@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bdeea6f6b8347c8f98bf19918b65dab, type: 3}
   m_Name: Cell_GoldenTicket
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.CellData
-  Type: 0
+  Type: 2
   Icon: {fileID: -2045580908677916379, guid: 9c4b88abf5465c3fc9280f5bdddd75d8, type: 3}
   Effect: {fileID: 11400000, guid: 6f53debbb841dd919b0789a43fc60c97, type: 2}
