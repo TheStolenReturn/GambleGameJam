@@ -17,6 +17,7 @@ MonoBehaviour:
   Price: 250
   IsGolden: 0
   UnlockAfterHours: 0
+  TicketPrefab: {fileID: 943375384914150723, guid: b8f1dc28f05004004895fdfc370a7b7f, type: 3}
   NormalCount: 17
   NormalIcon: {fileID: 4409206835520327302, guid: e7dfb602c30f0132caf203afa7b00b30, type: 3}
   Specials:

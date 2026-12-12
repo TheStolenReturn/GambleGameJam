@@ -27,9 +27,13 @@ namespace Project.Scripts.UI
         [SerializeField] private TMP_Text debtText;
         [SerializeField] private TMP_Text ticketGainText;
 
+        [Header("Couleurs Horloge")]
+        [SerializeField] private Color iceBlueColor = new Color(0.35f, 0.85f, 1f, 1f);
+
         private Coroutine clockPulseRoutine;
         private Vector3 initialClockScale = Vector3.one;
         private Color initialClockColor = Color.white;
+        private bool isClockFrozen;
         
         private void Awake()
         {
@@ -45,7 +49,9 @@ namespace Project.Scripts.UI
             if (timeManager != null)
             {
                 timeManager.OnTimeChanged += UpdateClock;
+                timeManager.OnFreezeChanged += HandleClockFreezeChanged;
                 UpdateClock(timeManager.GetClockString());
+                HandleClockFreezeChanged(timeManager.IsFrozen);
             }
 
             if (gameManager != null)
@@ -81,6 +87,7 @@ namespace Project.Scripts.UI
             if (timeManager != null)
             {
                 timeManager.OnTimeChanged -= UpdateClock;
+                timeManager.OnFreezeChanged -= HandleClockFreezeChanged;
             }
 
             if (gameManager != null)
@@ -145,6 +152,28 @@ namespace Project.Scripts.UI
                 ticketGainText.text = $"Gain ticket : +{g} $";
             }
         }
+
+        /*
+         * Passe l'horloge en bleu glace pendant toute la durée du gel
+         */
+        private void HandleClockFreezeChanged(bool frozen)
+        {
+            isClockFrozen = frozen;
+
+            if (clockText == null)
+            {
+                return;
+            }
+
+            if (clockPulseRoutine != null)
+            {
+                StopCoroutine(clockPulseRoutine);
+                clockPulseRoutine = null;
+                clockText.transform.localScale = initialClockScale;
+            }
+
+            clockText.color = isClockFrozen ? iceBlueColor : initialClockColor;
+        }
         
         /*
          * Fait grossir et rougir brièvement l'horloge (Malus Sablier)
@@ -169,6 +198,7 @@ namespace Project.Scripts.UI
             float duration = 0.6f;
             float elapsed = 0f;
             Vector3 targetScale = initialClockScale * 1.35f;
+            Color targetEndColor = isClockFrozen ? iceBlueColor : initialClockColor;
 
             clockText.transform.localScale = targetScale;
             clockText.color = Color.red;
@@ -177,14 +207,14 @@ namespace Project.Scripts.UI
             {
                 float t = elapsed / duration;
                 clockText.transform.localScale = Vector3.Lerp(targetScale, initialClockScale, t);
-                clockText.color = Color.Lerp(Color.red, initialClockColor, t);
+                clockText.color = Color.Lerp(Color.red, targetEndColor, t);
 
                 elapsed += Time.deltaTime;
                 yield return null;
             }
 
             clockText.transform.localScale = initialClockScale;
-            clockText.color = initialClockColor;
+            clockText.color = isClockFrozen ? iceBlueColor : initialClockColor;
             clockPulseRoutine = null;
         }
 

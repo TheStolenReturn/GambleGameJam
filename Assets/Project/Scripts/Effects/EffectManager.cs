@@ -19,17 +19,21 @@ namespace Project.Scripts.Effects
         [Header("Prefab VFX")]
         [SerializeField] private GameObject explosionPrefab;
 
+        [Header("Paramètres Tremblement Blur")]
+        [SerializeField] private float blurShakeIntensity = 0.08f;
+        [SerializeField] private float blurShakeDuration = 0.6f;
+
         [Header("Sons (SFX)")] 
         [SerializeField] private AudioClip explosionClip;
         [SerializeField] private AudioClip blurClip;
         [SerializeField] private AudioClip flashClip;
         [SerializeField] private AudioClip clockAccelerateClip;
+        [SerializeField] private AudioClip freezeClip;
         
 
         public void Init(GameContext ctx)
         {
             context = ctx;
-            
         }
         
         /*
@@ -60,8 +64,6 @@ namespace Project.Scripts.Effects
          */
         public void ShakeCamera(float intensity, float duration)
         {
-            
-            
             if (cameraFx == null)
             {
                 Debug.LogWarning("Pas de caméra à secouer dans EffectManager");
@@ -69,7 +71,6 @@ namespace Project.Scripts.Effects
             }
 
             cameraFx.Shake(intensity, duration);
-
         }
 
         /*
@@ -78,7 +79,6 @@ namespace Project.Scripts.Effects
         public void SpawnExplosion(Vector3 pos)
         {
             PlaySound(explosionClip);
-            
             
             if (explosionPrefab == null)
             {
@@ -90,12 +90,11 @@ namespace Project.Scripts.Effects
         }
         
         /*
-         * Gère simplement la durée du blur et le transmet à la caméra
+         * Gère la durée du blur, déclenche un léger tremblement d'écran et le transmet à la caméra
          */
         public void PlayBlur(float duration)
         {
             PlaySound(blurClip);
-            
             
             if (cameraFx == null)
             {
@@ -104,6 +103,7 @@ namespace Project.Scripts.Effects
             }
 
             cameraFx.Blur(duration);
+            cameraFx.Shake(blurShakeIntensity, blurShakeDuration > 0f ? blurShakeDuration : duration);
         }
 
         /*
@@ -124,7 +124,7 @@ namespace Project.Scripts.Effects
 
         /*
          * Est déclenché quand sablier (malus) est graté,
-         * jour un sfx et augmenter le temps de l'horloge
+         * joue un sfx et augmente le temps de l'horloge
          */
         public void PlayClockAccelerate()
         {
@@ -135,6 +135,15 @@ namespace Project.Scripts.Effects
                 // Fait grossir / mettre en rouge le temps sur l'horloge
                 hudView.PulseClock();
             }
+        }
+
+        /*
+         * Est déclenché quand l'horloge gelée (bonus) est grattée,
+         * joue le sfx de freeze
+         */
+        public void PlayClockFreeze()
+        {
+            PlaySound(freezeClip);
         }
         
         /*
@@ -147,6 +156,5 @@ namespace Project.Scripts.Effects
                 audioManager.PlaySfx(clip);
             }
         }
-        
     }
 }

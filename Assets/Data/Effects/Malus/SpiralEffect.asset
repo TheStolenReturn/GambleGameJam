@@ -15,5 +15,5 @@ MonoBehaviour:
   Name: SpiralEffect
   Sound: {fileID: 0}
   VfxPrefab: {fileID: 0}
-  Intensity: 1
-  Duration: 3
+  Intensity: 10
+  Duration: 5

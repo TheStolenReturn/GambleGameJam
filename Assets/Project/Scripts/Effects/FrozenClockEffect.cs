@@ -17,6 +17,7 @@ namespace Project.Scripts.Effects
             }
 
             ctx.Time.FreezeTime(freezeDurationSeconds);
+            ctx.Fx?.PlayClockFreeze();
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using Project.Scripts.Economie;
 using Project.Scripts.Effects;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Project.Scripts.Tickets
 {
@@ -16,6 +17,7 @@ namespace Project.Scripts.Tickets
         [SerializeField] private EffectManager effectManager;
         [SerializeField] private EconomyManager economyManager;
         [SerializeField] private TicketSpawner ticketSpawner;
+        [SerializeField] private GraphicRaycaster tvRaycaster;
 
         [Header("Audio Révélation")]
         [SerializeField] private AudioSource revealAudioSource;
@@ -25,10 +27,12 @@ namespace Project.Scripts.Tickets
         
         private TicketInstance current;
         private TicketView currentView;
+        private ScratchCellView activeCell;
 
         public bool HasInspectedTicket => currentView != null && currentView.IsInspected;
+        public bool IsScratchingInProgress => activeCell != null;
         
-        // Permet d'alerte l'IU donc icones / autres que il c'est passé qqch en rapport avec celle-ci
+        // Permet d'alerter l'IU donc icones / autres qu'il s'est passé qqch en rapport avec celle-ci
         public event Action<int, int> OnCellRevealed;
         public event Action OnTicketDestroyed;
         public event Action<int> OnTicketCashedOut;
@@ -40,14 +44,43 @@ namespace Project.Scripts.Tickets
         {
             current = t;
             currentView = view;
+            activeCell = null;
+
+            SetTvInteractable(currentView == null);
             
             // Avec (indexCase (ici initialisation donc 0 à 24), gain)
             OnCellRevealed?.Invoke(-1, current != null ? current.CurrentGain() : 0);
         }
 
         /*
-         * Si la cellulle a fini d'être grattée alors on regarde
-         * quel est sa catégorie et on déclenche les effets ou pas
+         * Verrouille la première case grattée jusqu'à sa révélation complète
+         * et fait surbriller la case en cours si le joueur tente d'en gratter une autre
+         */
+        public bool CanScratchCell(ScratchCellView cell)
+        {
+            if (current == null || current.IsDestroyed || cell == null)
+            {
+                return false;
+            }
+
+            if (activeCell == null)
+            {
+                activeCell = cell;
+                return true;
+            }
+
+            if (activeCell != cell)
+            {
+                activeCell.TriggerHighlight();
+                return false;
+            }
+
+            return true;
+        }
+
+        /*
+         * Si la cellule a fini d'être grattée alors on regarde
+         * quelle est sa catégorie et on déclenche les effets ou pas
          * en fonction.
          */
         public void OnCellScratched(int index)
@@ -62,6 +95,8 @@ namespace Project.Scripts.Tickets
             {
                 return;
             }
+
+            activeCell = null;
             
             if (result == RevealResult.Normal)
             {
@@ -82,12 +117,18 @@ namespace Project.Scripts.Tickets
         }
 
         /*
-         * Encaisse gains du ticket actuel
+         * Encaisse gains du ticket actuel (bloqué si une case est en cours de grattage)
          */
         public void Cashout()
         {
             if (current == null || current.IsDestroyed)
             {
+                return;
+            }
+
+            if (IsScratchingInProgress)
+            {
+                activeCell.TriggerHighlight();
                 return;
             }
 
@@ -100,7 +141,7 @@ namespace Project.Scripts.Tickets
             }
 
             CleanupCurrentTicket();
-            // Récupération du gain actuel de la case, peut etre
+            // Récupération du gain actuel de la case, peut être
             // récupéré pour être affiché sur UI
             OnTicketCashedOut?.Invoke(gain);
         }
@@ -113,6 +154,9 @@ namespace Project.Scripts.Tickets
             TicketView viewToRemove = currentView;
             currentView = null;
             current = null;
+            activeCell = null;
+
+            SetTvInteractable(true);
 
             if (ticketSpawner != null && viewToRemove != null)
             {
@@ -121,6 +165,14 @@ namespace Project.Scripts.Tickets
             else if (viewToRemove != null)
             {
                 viewToRemove.PlayDestroyEffect();
+            }
+        }
+
+        private void SetTvInteractable(bool interactable)
+        {
+            if (tvRaycaster != null)
+            {
+                tvRaycaster.enabled = interactable;
             }
         }
 

@@ -16,4 +16,4 @@ MonoBehaviour:
   Sound: {fileID: 0}
   VfxPrefab: {fileID: 0}
   Intensity: 1
-  goldenTicketData: {fileID: 0}
+  goldenTicketData: {fileID: 11400000, guid: 17dcc9a525a33ad04a6ab4b3b0cc3fd7, type: 2}

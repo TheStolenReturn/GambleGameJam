@@ -12,6 +12,7 @@ namespace Project.Scripts.Tickets
         [Header("Références Caméra et position")] 
         [SerializeField] private Camera mainCamera;
         [SerializeField] private Transform ticketHoldPoint;
+        [SerializeField] private ScratchController scratchController;
 
         [Header("Layers de détection")] 
         [SerializeField] private LayerMask ticketLayer;
@@ -49,11 +50,14 @@ namespace Project.Scripts.Tickets
                 return;
             }
             
-            // Si bouton gauche sourie clické vers bas alors selection ticket 
+            // Si bouton gauche sourie clické vers bas alors selection ticket (uniquement si aucun ticket n'est déjà en main)
             if (Input.GetMouseButtonDown(0))
             {
                 lastMousePos = Input.mousePosition;
-                TrySelectTicket();
+                if (scratchController == null || !scratchController.HasInspectedTicket)
+                {
+                    TrySelectTicket();
+                }
             }
             
             // Si on maintient le click gauche de la sourie, on scratch le marron

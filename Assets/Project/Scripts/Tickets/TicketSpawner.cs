@@ -10,7 +10,8 @@ namespace Project.Scripts.Tickets
     public class TicketSpawner : MonoBehaviour
     {
         [Header("Références Préfab et Scène")]
-        [SerializeField] private TicketView ticketPrefab;
+        [SerializeField] private TicketView defaultTicketPrefab;
+        [SerializeField] private TicketView goldenTicketPrefab;
         [SerializeField] private ScratchController scratchController;
         [SerializeField] private Transform printerSpawnPoint;
         
@@ -44,14 +45,24 @@ namespace Project.Scripts.Tickets
         }
         
         /*
-         * génère les données du ticket aléatoirement,
-         * instancie le préfab avec physique et l'initialise
+         * Génère les données du ticket aléatoirement,
+         * instancie le préfab associé au TicketData avec physique et l'initialise
          */
         public void SpawnTicket(TicketData data)
         {
-            if (data == null || ticketPrefab == null || printerSpawnPoint == null)
+            if (data == null || printerSpawnPoint == null)
             {
-                Debug.LogError("Il manque soit le TicketPrefab, soit TicketData ou soit SpawnPoint dans TicketSpawner");
+                Debug.LogError("Il manque soit TicketData soit SpawnPoint dans TicketSpawner");
+                return;
+            }
+
+            TicketView prefabToUse = data.TicketPrefab != null
+                ? data.TicketPrefab
+                : (data.IsGolden && goldenTicketPrefab != null ? goldenTicketPrefab : defaultTicketPrefab);
+
+            if (prefabToUse == null)
+            {
+                Debug.LogError($"Aucun Prefab TicketView assigné pour le ticket '{data.Name}' !");
                 return;
             }
 
@@ -67,7 +78,7 @@ namespace Project.Scripts.Tickets
                 Random.Range(-randomSpread, randomSpread)
             );
 
-            TicketView newView = Instantiate(ticketPrefab, printerSpawnPoint.position + offset, printerSpawnPoint.rotation);
+            TicketView newView = Instantiate(prefabToUse, printerSpawnPoint.position + offset, printerSpawnPoint.rotation);
             spawnedTickets.Add(newView);
 
             newView.Bind(instance, scratchController);

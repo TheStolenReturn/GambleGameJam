@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e40d5c10bbd14e35988e53717407f143, type: 3}
   m_Name: Ticket_Bonus
   m_EditorClassIdentifier: Assembly-CSharp::Project.Scripts.Tickets.TicketData
-  Name: Ticket_Hard_1
+  Name: Ticket_Bonus
   Risk: 0
   Price: 2500
   IsGolden: 1
   UnlockAfterHours: 0
+  TicketPrefab: {fileID: 943375384914150723, guid: 83c9d81077158dd07b79a192891177cb, type: 3}
   NormalCount: 24
   NormalIcon: {fileID: 4409206835520327302, guid: e7dfb602c30f0132caf203afa7b00b30, type: 3}
   Specials:

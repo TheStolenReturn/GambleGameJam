@@ -1,3 +1,4 @@
+using Project.Scripts.Tickets;
 using UnityEngine;
 
 namespace Project.Scripts.Core
@@ -12,6 +13,7 @@ namespace Project.Scripts.Core
         [Header("Détection TV")]
         [SerializeField] private Camera mainCamera;
         [SerializeField] private Collider tvCollider;
+        [SerializeField] private ScratchController scratchController;
 
         private bool isFocusedOnTv;
         public bool IsFocusedOnTv => isFocusedOnTv;
@@ -23,7 +25,9 @@ namespace Project.Scripts.Core
 
         private void Update()
         {
-            if (Input.GetMouseButtonDown(0) && !isFocusedOnTv && tvCollider != null)
+            bool hasTicket = scratchController != null && scratchController.HasInspectedTicket;
+
+            if (!hasTicket && Input.GetMouseButtonDown(0) && !isFocusedOnTv && tvCollider != null)
             {
                 Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
                 if (tvCollider.Raycast(ray, out _, 20f))

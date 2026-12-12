@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Project.Scripts.Tickets
@@ -18,6 +19,11 @@ namespace Project.Scripts.Tickets
         [Range(0.1f, 1f)]
         [SerializeField] private float revealThreshold = 0.75f;
 
+        [Header("Surbrillance de case verrouillée")]
+        [SerializeField] private Color highlightColor = new Color(1f, 0.85f, 0.2f, 1f);
+        [SerializeField] private float highlightDuration = 0.25f;
+        [SerializeField] private float highlightScaleMultiplier = 1.15f;
+
         private ScratchController controller;
         private bool isRevealed;
 
@@ -26,11 +32,36 @@ namespace Project.Scripts.Tickets
         private int totalPixels;
         private int clearedPixels;
 
+        private Color defaultScratchColor = Color.white;
+        private Vector3 defaultScratchScale = Vector3.one;
+        private Coroutine highlightRoutine;
+
+        private void Awake()
+        {
+            if (scratchLayerRenderer != null)
+            {
+                defaultScratchColor = scratchLayerRenderer.color;
+                defaultScratchScale = scratchLayerRenderer.transform.localScale;
+            }
+        }
+
         public void Init(int index, Sprite icon, ScratchController scratchController)
         {
             cellIndex = index;
             controller = scratchController;
             isRevealed = false;
+
+            if (highlightRoutine != null)
+            {
+                StopCoroutine(highlightRoutine);
+                highlightRoutine = null;
+            }
+
+            if (scratchLayerRenderer != null)
+            {
+                scratchLayerRenderer.color = defaultScratchColor;
+                scratchLayerRenderer.transform.localScale = defaultScratchScale;
+            }
 
             if (iconRenderer != null)
             {
@@ -45,6 +76,9 @@ namespace Project.Scripts.Tickets
             CreateScratchTexture();
         }
 
+        /*
+         * IA Shit
+         */
         private void CreateScratchTexture()
         {
             if (scratchLayerRenderer == null || scratchLayerRenderer.sprite == null) return;
@@ -88,9 +122,17 @@ namespace Project.Scripts.Tickets
             scratchLayerRenderer.enabled = true;
         }
 
+        /*
+         * IA shit
+         */
         public void ScratchAtWorldPoint(Vector3 worldHitPoint)
         {
             if (isRevealed || runtimeTex == null || scratchLayerRenderer == null) return;
+
+            if (controller != null && !controller.CanScratchCell(this))
+            {
+                return;
+            }
 
             Vector3 localPos = scratchLayerRenderer.transform.InverseTransformPoint(worldHitPoint);
             Bounds b = scratchLayerRenderer.sprite.bounds;
@@ -138,12 +180,63 @@ namespace Project.Scripts.Tickets
             }
         }
 
+        /*
+         * Fait flasher et pulser la case pour indiquer qu'elle doit être finie avant de passer à une autre
+         */
+        public void TriggerHighlight()
+        {
+            if (isRevealed || scratchLayerRenderer == null || !gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (highlightRoutine != null)
+            {
+                StopCoroutine(highlightRoutine);
+            }
+
+            highlightRoutine = StartCoroutine(HighlightRoutine());
+        }
+
+        private IEnumerator HighlightRoutine()
+        {
+            float elapsed = 0f;
+
+            while (elapsed < highlightDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / highlightDuration);
+                float pulse = Mathf.Sin(t * Mathf.PI);
+
+                scratchLayerRenderer.color = Color.Lerp(defaultScratchColor, highlightColor, pulse);
+                scratchLayerRenderer.transform.localScale = Vector3.Lerp(
+                    defaultScratchScale,
+                    defaultScratchScale * highlightScaleMultiplier,
+                    pulse
+                );
+
+                yield return null;
+            }
+
+            scratchLayerRenderer.color = defaultScratchColor;
+            scratchLayerRenderer.transform.localScale = defaultScratchScale;
+            highlightRoutine = null;
+        }
+
         private void RevealComplete()
         {
             isRevealed = true;
 
+            if (highlightRoutine != null)
+            {
+                StopCoroutine(highlightRoutine);
+                highlightRoutine = null;
+            }
+
             if (scratchLayerRenderer != null)
             {
+                scratchLayerRenderer.color = defaultScratchColor;
+                scratchLayerRenderer.transform.localScale = defaultScratchScale;
                 scratchLayerRenderer.enabled = false;
             }
 

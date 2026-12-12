@@ -17,15 +17,18 @@ MonoBehaviour:
   Price: 100
   IsGolden: 0
   UnlockAfterHours: 0
+  TicketPrefab: {fileID: 943375384914150723, guid: a415ee519c11bd3daad1146a940a3521, type: 3}
   NormalCount: 18
   NormalIcon: {fileID: 4409206835520327302, guid: e7dfb602c30f0132caf203afa7b00b30, type: 3}
   Specials:
   - cell: {fileID: 11400000, guid: 0477ea148b7cbc1b792204491ca58e5f, type: 2}
-    count: 3
+    count: 2
   - cell: {fileID: 11400000, guid: 4729a36a9fa706cf8b5220e615ced41f, type: 2}
     count: 2
   - cell: {fileID: 11400000, guid: a7d2911a3051078ce9c44c1d7d91388e, type: 2}
     count: 2
+  - cell: {fileID: 11400000, guid: 3110306e990d1b208afc763c73c62934, type: 2}
+    count: 1
   CurveA: 0.42
   CurveR: 1.42
   BreakEvenMultiplier: 1.29

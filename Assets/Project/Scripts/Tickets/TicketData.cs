@@ -17,6 +17,10 @@ namespace Project.Scripts.Tickets
         [Tooltip("Nombre d'heures en jeu après 08h00 avant que le ticket soit débloqué (0, 5 ou 10)")]
         public float UnlockAfterHours = 0f;
 
+        [Header("Visuel 3D")]
+        [Tooltip("Prefab TicketView propre à ce ticket (laisse vide pour utiliser le prefab par défaut du Spawner)")]
+        public TicketView TicketPrefab;
+
         [Header("Composition des 25 cases")]
         public int NormalCount;
         public Sprite NormalIcon;
