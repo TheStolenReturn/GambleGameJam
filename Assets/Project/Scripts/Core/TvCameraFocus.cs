@@ -15,6 +15,11 @@ namespace Project.Scripts.Core
         [SerializeField] private Collider tvCollider;
         [SerializeField] private ScratchController scratchController;
 
+        [Header("Audio TV")]
+        [SerializeField] private AudioSource tvAudioSource;
+        [SerializeField] private AudioClip tvAmbienceClip;
+        [SerializeField] private bool loopTvSound = true;
+
         private bool isFocusedOnTv;
         public bool IsFocusedOnTv => isFocusedOnTv;
 
@@ -25,6 +30,15 @@ namespace Project.Scripts.Core
 
         private void Update()
         {
+            if (GameManager.Instance != null && GameManager.Instance.State == GameState.GameOver)
+            {
+                if (isFocusedOnTv)
+                {
+                    FocusTable();
+                }
+                return;
+            }
+
             bool hasTicket = scratchController != null && scratchController.HasInspectedTicket;
 
             if (!hasTicket && Input.GetMouseButtonDown(0) && !isFocusedOnTv && tvCollider != null)
@@ -49,7 +63,35 @@ namespace Project.Scripts.Core
             }
         }
 
-        public void FocusTv() => isFocusedOnTv = true;
-        public void FocusTable() => isFocusedOnTv = false;
+        public void FocusTv()
+        {
+            if (isFocusedOnTv) return;
+            isFocusedOnTv = true;
+
+            if (tvAudioSource != null)
+            {
+                if (tvAmbienceClip != null)
+                {
+                    tvAudioSource.clip = tvAmbienceClip;
+                }
+                tvAudioSource.loop = loopTvSound;
+
+                if (tvAudioSource.clip != null && !tvAudioSource.isPlaying)
+                {
+                    tvAudioSource.Play();
+                }
+            }
+        }
+
+        public void FocusTable()
+        {
+            if (!isFocusedOnTv) return;
+            isFocusedOnTv = false;
+
+            if (tvAudioSource != null && tvAudioSource.isPlaying)
+            {
+                tvAudioSource.Stop();
+            }
+        }
     }
 }

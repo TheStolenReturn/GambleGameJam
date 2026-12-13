@@ -1,3 +1,4 @@
+using Project.Scripts.Core;
 using UnityEngine;
 
 namespace Project.Scripts.Tickets
@@ -13,6 +14,7 @@ namespace Project.Scripts.Tickets
         [SerializeField] private Camera mainCamera;
         [SerializeField] private Transform ticketHoldPoint;
         [SerializeField] private ScratchController scratchController;
+        [SerializeField] private TvCameraFocus tvCameraFocus;
 
         [Header("Layers de détection")] 
         [SerializeField] private LayerMask ticketLayer;
@@ -47,6 +49,16 @@ namespace Project.Scripts.Tickets
         {
             if (mainCamera == null)
             {
+                return;
+            }
+
+            // Bloque tout grattage ou sélection si la partie est terminée ou si on regarde la TV
+            bool isGameOver = GameManager.Instance != null && GameManager.Instance.State == GameState.GameOver;
+            bool isFocusedOnTv = tvCameraFocus != null && tvCameraFocus.IsFocusedOnTv;
+
+            if (isGameOver || isFocusedOnTv)
+            {
+                UpdateScratchSound(0f);
                 return;
             }
             

@@ -4,6 +4,7 @@ using Project.Scripts.Effects;
 using Project.Scripts.Temps;
 using Project.Scripts.Tickets;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Project.Scripts.Core
 {
@@ -45,7 +46,7 @@ namespace Project.Scripts.Core
 
             Instance = this;
 
-            if ( config != null )
+            if (config != null)
             {
                 MaxLives = config.StartingLives;
             }
@@ -155,6 +156,14 @@ namespace Project.Scripts.Core
 
             SetState(GameState.GameOver);
             OnGameEnded?.Invoke(reason, FinalScore());
+        }
+
+        /*
+         * Recharge la scène actuelle pour recommencer une partie propre
+         */
+        public void RestartGame()
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         /*

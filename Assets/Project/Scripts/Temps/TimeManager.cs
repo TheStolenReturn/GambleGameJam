@@ -22,6 +22,23 @@ namespace Project.Scripts.Temps
         
         public float InGameHour { get; private set; }
         public bool IsFrozen => frozenRemaining > 0f;
+
+        /// <summary>
+        /// Progression normalisée de la journée entre 0 (startHour) et 1 (endHour).
+        /// </summary>
+        public float DayProgress
+        {
+            get
+            {
+                float totalDuration = endHour - startHour;
+                if (totalDuration <= 0f)
+                {
+                    return 1f;
+                }
+
+                return Mathf.Clamp01((InGameHour - startHour) / totalDuration);
+            }
+        }
         
         public event Action OnHourTick;
         public event Action<string> OnTimeChanged;

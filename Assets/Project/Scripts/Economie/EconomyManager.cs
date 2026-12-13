@@ -10,16 +10,40 @@ namespace Project.Scripts.Economie
         [SerializeField] private int startingMoney = 0;
         
         public int Money { get; private set; }
+        public int TotalGains { get; private set; }
+        public int TotalSpent { get; private set; }
+        public float TotalDebt => bankSystem != null ? bankSystem.TotalDebt : 0f;
+
         public event Action<int> OnMoneyChanged;
 
         private void Start()
         {
+            ResetEconomy();
+        }
+
+        public void ResetEconomy()
+        {
             Money = startingMoney;
+            TotalGains = 0;
+            TotalSpent = 0;
             OnMoneyChanged?.Invoke(Money);
         }
         
-        // Ajouter de l'argent dans le portefeuille du joueur
+        // Ajouter de l'argent gagné (tickets / cashout) dans le portefeuille du joueur
         public void AddMoney(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            Money += amount;
+            TotalGains += amount;
+            OnMoneyChanged?.Invoke(Money);
+        }
+
+        // Ajouter l'argent d'un prêt bancaire (n'est pas compté comme un gain)
+        public void AddLoanMoney(int amount)
         {
             if (amount <= 0)
             {
@@ -42,6 +66,7 @@ namespace Project.Scripts.Economie
             }
 
             Money -= amount;
+            TotalSpent += amount;
             OnMoneyChanged?.Invoke(Money);
             return true;
         }
@@ -53,8 +78,7 @@ namespace Project.Scripts.Economie
          */
         public int NetScore()
         {
-            float debt = bankSystem != null ? bankSystem.TotalDebt : 0f;
-            return Mathf.RoundToInt(Money - debt);
+            return Mathf.RoundToInt(Money - TotalDebt);
         }
     }
 }

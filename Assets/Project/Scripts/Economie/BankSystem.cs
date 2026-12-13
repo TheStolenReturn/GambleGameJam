@@ -17,6 +17,10 @@ namespace Project.Scripts.Economie
         [Header("Paramètres Bancaires")] 
         [SerializeField] private float loanAmount = 1000f;
         [SerializeField] private float hourlyInterestRate = 0.02f;
+
+        [Header("Audio Banque")]
+        [SerializeField] private AudioSource bankAudioSource;
+        [SerializeField] private AudioClip takeLoanClip;
         
         private readonly List<Loan> loans = new List<Loan>();
 
@@ -35,7 +39,7 @@ namespace Project.Scripts.Economie
             }
         }
         
-        public event Action<float>OnDebtChanged;
+        public event Action<float> OnDebtChanged;
 
         private void OnEnable()
         {
@@ -66,7 +70,8 @@ namespace Project.Scripts.Economie
             {
                 economyManager.AddMoney(Mathf.RoundToInt(loanAmount));
             }
-            
+
+            PlayLoanSound();
             OnDebtChanged?.Invoke(TotalDebt);
         }
 
@@ -88,6 +93,16 @@ namespace Project.Scripts.Economie
             }
             
             OnDebtChanged?.Invoke(TotalDebt);
+        }
+
+        private void PlayLoanSound()
+        {
+            if (bankAudioSource == null || takeLoanClip == null)
+            {
+                return;
+            }
+
+            bankAudioSource.PlayOneShot(takeLoanClip);
         }
     }
 }
