@@ -22,6 +22,7 @@ namespace Project.Scripts.Tickets
         [SerializeField] private float moveDuration = 0.25f;
         
         public bool IsInspected { get; private set; }
+        public bool IsReadyToScratch { get; private set; }
         public TicketInstance Instance { get; private set; }
 
         private ScratchController controller;
@@ -71,6 +72,7 @@ namespace Project.Scripts.Tickets
 
             // Si le ticket est initialisé, il ne doit pas être grattable
             IsInspected = false;
+            IsReadyToScratch = false;
             
             if (cashoutCanvas != null)
             { 
@@ -110,6 +112,7 @@ namespace Project.Scripts.Tickets
             }
 
             IsInspected = true;
+            IsReadyToScratch = false;
 
             if (rb != null)
             {
@@ -163,6 +166,7 @@ namespace Project.Scripts.Tickets
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
             moveRoutine = null;
+            IsReadyToScratch = true;
         }
 
         /*
@@ -171,6 +175,7 @@ namespace Project.Scripts.Tickets
         public void PlayDestroyEffect()
         {
             IsInspected = false;
+            IsReadyToScratch = false;
             Destroy(gameObject);
         }
     }

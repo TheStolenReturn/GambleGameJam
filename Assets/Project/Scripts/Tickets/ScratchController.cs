@@ -28,6 +28,7 @@ namespace Project.Scripts.Tickets
         private TicketInstance current;
         private TicketView currentView;
         private ScratchCellView activeCell;
+        private bool canScratchAfterRelease;
 
         public bool HasInspectedTicket => currentView != null && currentView.IsInspected;
         public bool IsScratchingInProgress => activeCell != null;
@@ -37,6 +38,21 @@ namespace Project.Scripts.Tickets
         public event Action OnTicketDestroyed;
         public event Action<int> OnTicketCashedOut;
 
+        private void Update()
+        {
+            if (currentView == null || !currentView.IsReadyToScratch)
+            {
+                canScratchAfterRelease = false;
+                return;
+            }
+
+            // Attend que le joueur ait relâché le clic de sélection après l'arrivée du ticket
+            if (!canScratchAfterRelease && !Input.GetMouseButton(0))
+            {
+                canScratchAfterRelease = true;
+            }
+        }
+
         /*
          * Enregistre le ticket actuellement inspecté par le joueur
          */
@@ -45,6 +61,7 @@ namespace Project.Scripts.Tickets
             current = t;
             currentView = view;
             activeCell = null;
+            canScratchAfterRelease = false;
 
             SetTvInteractable(currentView == null);
             
@@ -59,6 +76,12 @@ namespace Project.Scripts.Tickets
         public bool CanScratchCell(ScratchCellView cell)
         {
             if (current == null || current.IsDestroyed || cell == null)
+            {
+                return false;
+            }
+
+            // Bloque le grattage tant que le ticket n'est pas arrivé devant la caméra et que le clic initial n'a pas été relâché
+            if (currentView == null || !currentView.IsReadyToScratch || !canScratchAfterRelease)
             {
                 return false;
             }
@@ -155,6 +178,7 @@ namespace Project.Scripts.Tickets
             currentView = null;
             current = null;
             activeCell = null;
+            canScratchAfterRelease = false;
 
             SetTvInteractable(true);
 
