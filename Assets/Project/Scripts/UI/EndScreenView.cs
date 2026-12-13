@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Project.Scripts.UI
 {
     /*
-     * Écran de fin de partie affichant les gains, pertes/dettes et bénéfice net
+     * Écran de fin de partie (style ticket) affichant uniquement les gains, pertes/dettes et bénéfice net
      */
     public class EndScreenView : MonoBehaviour
     {
@@ -18,16 +18,14 @@ namespace Project.Scripts.UI
         [Header("Conteneur visuel (Optionnel)")]
         [SerializeField] private GameObject panelRoot;
 
-        [Header("Textes UI (TMP)")]
-        [SerializeField] private TMP_Text titleText;
-        [SerializeField] private TMP_Text reasonText;
+        [Header("Textes des valeurs (TMP)")]
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private TMP_Text debtText;
         [SerializeField] private TMP_Text scoreText;
 
-        [Header("Couleurs Bilan")]
-        [SerializeField] private Color profitColor = new Color(0.25f, 0.9f, 0.35f, 1f);
-        [SerializeField] private Color lossColor = new Color(0.95f, 0.25f, 0.25f, 1f);
+        [Header("Couleurs Bénéfice Net")]
+        [SerializeField] private Color profitColor;
+        [SerializeField] private Color lossColor;
 
         [Header("Boutons")]
         [SerializeField] private Button restartButton;
@@ -78,39 +76,23 @@ namespace Project.Scripts.UI
             int totalDebt = Mathf.RoundToInt(debt);
             int totalLosses = totalSpent + totalDebt;
 
-            bool hasLives = gameManager == null || gameManager.Lives > 0;
-            bool isWin = hasLives && score >= 0;
-
-            if (titleText != null)
-            {
-                titleText.text = isWin ? "JOURNÉE TERMINÉE !" : "BANQUEROUTE !";
-                titleText.color = isWin ? profitColor : lossColor;
-            }
-
-            if (reasonText != null)
-            {
-                reasonText.text = hasLives
-                    ? "Minuit a sonné — Bilan de la journée"
-                    : "Plus aucune vie restante";
-            }
-
-            // Gains totaux
+            // Gains
             if (moneyText != null)
             {
-                moneyText.text = $"+{totalGains} $";
+                moneyText.text = $"+${totalGains}";
             }
 
-            // Pertes totales (achats + dette banque avec intérêts)
+            // Pertes / Dettes
             if (debtText != null)
             {
-                debtText.text = $"-{totalLosses} $";
+                debtText.text = $"-${totalLosses}";
             }
 
-            // Bénéfice net final
+            // Résultat net
             if (scoreText != null)
             {
-                string sign = score > 0 ? "+" : "";
-                scoreText.text = $"{sign}{score} $";
+                string sign = score > 0 ? "+" : (score < 0 ? "-" : "");
+                scoreText.text = $"{sign}${Mathf.Abs(score)}";
                 scoreText.color = score >= 0 ? profitColor : lossColor;
             }
         }

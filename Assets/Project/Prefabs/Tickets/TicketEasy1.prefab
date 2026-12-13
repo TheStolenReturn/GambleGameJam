@@ -146,6 +146,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &6270450394105758134
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -221,6 +224,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3157328943209669675
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -480,6 +486,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3201559005417720700
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -719,7 +728,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 3.2}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2004368493491056173
@@ -752,8 +761,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: CASHOUT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: af3c2ac39476458d58983cdd360b5ace, type: 2}
+  m_sharedMaterial: {fileID: 5170988143512140617, guid: af3c2ac39476458d58983cdd360b5ace, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -777,13 +786,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 18.2
+  m_fontSizeBase: 18.2
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -876,6 +885,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3405394733419518926
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1043,6 +1055,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &1823562883457885076
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1611,6 +1626,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &2060450310554845610
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2344,8 +2362,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: -6147939790287822234, guid: 12d3de31ad55549a5bae021ec889b767, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2477,6 +2495,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &5935258826723246525
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2644,6 +2665,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &6768471732038276950
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2811,6 +2835,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &2955902794659536634
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2886,6 +2913,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &7436311633899222500
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2961,6 +2991,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &7646428561298865766
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3036,6 +3069,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3133799542225168464
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3203,6 +3239,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &5408844108384974334
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3699,6 +3738,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3895792150151981271
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3774,6 +3816,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &8650313298596941747
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4309,6 +4354,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &2363752864441971701
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4844,6 +4892,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3200346115380198654
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5011,6 +5062,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &7003531195647900204
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5270,6 +5324,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &4287109064139641303
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5540,6 +5597,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &1399391786860173543
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6075,6 +6135,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &7444437157049801026
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6242,6 +6305,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &2497737687086517895
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6501,6 +6567,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &2996469220106826250
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6852,6 +6921,9 @@ MonoBehaviour:
   textureResolution: 64
   brushRadiusPixels: 5
   revealThreshold: 0.203
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  highlightDuration: 0.25
+  highlightScaleMultiplier: 1.15
 --- !u!65 &3120941338774356013
 BoxCollider:
   m_ObjectHideFlags: 0
